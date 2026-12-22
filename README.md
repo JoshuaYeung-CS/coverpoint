@@ -150,8 +150,9 @@ than one clock, and someone else reviewing the plan.
   mismatches, and then the proof (`notes/INTEGRATION.md`).
 - **Deviations are logged** in `docs/DEVIATIONS.md`. A test fails if any frozen file
   changes after the confirmatory sample was opened, unless the change is recorded in
-  `docs/amendments.json` and explained there. There is one such amendment (the comparison
-  logic of `make reproduce`); no result changed.
+  `docs/amendments.json` and explained there. Two rounds of amendments are listed, both to
+  harness code (the comparison logic of `make reproduce`, then crash and copy handling); no
+  result changed.
 
 ## Reproduce
 

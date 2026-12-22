@@ -22,7 +22,7 @@ produced.
   divisors (k-induction, z3, about 5 s). Without the refinement invariants: UNKNOWN.
 - `make reproduce` re-runs everything and exits 1 on drift. Verified end to end on
   2026-09-20: exit 0 after 76 minutes on a heavily loaded machine (59 when first scored).
-  `make test` has 312 tests.
+  `make test` covers the reference model, the guards and the cited numbers.
 
 Public at github.com/JoshuaYeung-CS/coverpoint since 2026-11-05 (MIT), tag `v1.0-msr2027` = the
 release submitted to the MSR 2027 Data and Tool Showcase.

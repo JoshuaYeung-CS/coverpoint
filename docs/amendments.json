@@ -1,7 +1,27 @@
 {
  "harness/run.py": {
-  "sha256": "b3f4107ad85be78c0c8bc080e8aefba575e97c0d0a6cc81c9a15172b4ab07cd0",
-  "deviation": 2,
-  "reason": "reproduce compares outcomes with one load-dependent by-product removed (the depth reached by an unresolved equivalence check); adds --compare-only. No verdict, score or results file changed."
+  "sha256": "323efdc7f87e38caf5f27cc5576f513bdba8caf1563bd422c59175e5ee88b8fe",
+  "deviation": "2 and 3",
+  "reason": "reproduce compares outcomes with one load-dependent by-product removed (the depth reached by an unresolved equivalence check); adds --compare-only. No verdict, score or results file changed. Item 3: writes the files the parallel checks share before each pool starts."
+ },
+ "harness/guard.py": {
+  "sha256": "bc4b1a756f2fb5bf1736359853479749c16cc3fe57e12da10df243d00715aa7c",
+  "deviation": 3,
+  "reason": "a copy with no git history is checked against the hashes in OPENED.json and docs/amendments.json instead of stopping on a git error. The check in a git clone is unchanged. No verdict, score or results file changed."
+ },
+ "harness/aig.py": {
+  "sha256": "a017fa43527895abc5d6a82250295a6b6c996fdfb8a93619b239d927014d30e9",
+  "deviation": 3,
+  "reason": "an ABC run that fails, or prints none of its result lines, stops the run instead of being read as UNDECIDED. No verdict, score or results file changed."
+ },
+ "harness/formal.py": {
+  "sha256": "3a608629534c59ecdb60be2479efe19ac9ad52c56b4335028f0af171f8d68113",
+  "deviation": 3,
+  "reason": "the shared property and netlist files are written once, before the pool starts. No verdict, score or results file changed."
+ },
+ "harness/equiv.py": {
+  "sha256": "579e7f7542f599a1c8ba93c5738e16d4fd2cdade9650d00fbd117152b38bc5eb",
+  "deviation": 3,
+  "reason": "the shared miter, environment and netlist files are written once, before the pool starts. No verdict, score or results file changed."
  }
 }

@@ -45,20 +45,24 @@ def miter_text() -> str:
     return "\n".join(lines)
 
 
-def classify(sample: str, mut: int, bmc_frames: int, pdr_frames: int = 0, safety: int = 900) -> dict:
-    """Bounded search for a difference to `bmc_frames` cycles; then, if `pdr_frames` is
-    non-zero, an unbounded proof attempt. Budgets are depths, so the verdict does not
-    depend on the machine; the safety timeout only ever turns a verdict into 'unresolved'."""
+def stage(sample: str) -> None:
+    """Put the files every check reads into the work folder. Call once, before the pool starts:
+    a check running beside others must not rewrite a file they may be reading."""
     work = BUILD / sample / "equiv"
     work.mkdir(parents=True, exist_ok=True)
     netlist = BUILD / sample / f"{TOP}_mut.v"
     for name, text in (("miter.sv", miter_text()), (netlist.name, netlist.read_text()),
                        ("env.svh", (ROOT / "formal" / "env.svh").read_text())):
-        f = work / name
-        if not f.exists() or f.read_text() != text:
-            f.write_text(text)
+        (work / name).write_text(text)
+
+
+def classify(sample: str, mut: int, bmc_frames: int, pdr_frames: int = 0, safety: int = 900) -> dict:
+    """Bounded search for a difference to `bmc_frames` cycles; then, if `pdr_frames` is
+    non-zero, an unbounded proof attempt. Budgets are depths, so the verdict does not
+    depend on the machine; the safety timeout only ever turns a verdict into 'unresolved'."""
+    work = BUILD / sample / "equiv"
     aig = build_aig(work, f"m{mut}", [f"read_verilog -sv -formal -DMUT={mut} miter.sv",
-                                      f"read_verilog {netlist.name}"], "miter")
+                                      f"read_verilog {TOP}_mut.v"], "miter")
     script = f"scorr; dc2; bmc3 -F {bmc_frames} -T {safety}"
     if pdr_frames:
         script += f"; pdr -F {pdr_frames} -T {safety}"
@@ -80,6 +84,7 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=8)
     a = ap.parse_args()
     ids = a.ids or [m["id"] for m in load(RESULTS / a.sample / "mutants.json")["mutants"]]
+    stage(a.sample)
     with ThreadPoolExecutor(a.jobs) as ex:
         recs = list(ex.map(lambda k: classify(a.sample, k, a.bmc_frames, a.pdr_frames), ids))
     dump(RESULTS / a.sample / "equivalence.json", {"bmc_frames": a.bmc_frames, "pdr_frames": a.pdr_frames, "mutants": recs})

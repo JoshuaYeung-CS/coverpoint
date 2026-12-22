@@ -56,14 +56,20 @@ def build_aig(work: Path, name: str, reads: list[str], top: str) -> Path:
 
 
 def run_abc(aig: Path, commands: str) -> tuple[str, float]:
+    """ABC's output and its wall time. Raises if ABC failed or reached no conclusion at all,
+    so a crash can never be scored as a mutant that survived."""
     t0 = time.time()
     p = subprocess.run([str(ABC), "-c", f"read_aiger {aig.name}; fold; strash; {commands}"],
                        cwd=aig.parent, capture_output=True, text=True)
-    return p.stdout + p.stderr, time.time() - t0
+    out = p.stdout + p.stderr
+    if p.returncode != 0 or parse(out)["status"] == "ERROR":
+        raise RuntimeError(f"abc gave no result on {aig} (exit {p.returncode}):\n{out[-2000:]}")
+    return out, time.time() - t0
 
 
 def parse(out: str) -> dict:
-    """What ABC concluded. `frames` is how deep the bounded search got without a violation."""
+    """What ABC concluded. `frames` is how deep the bounded search got without a violation.
+    ERROR means none of ABC's result lines is there: the run did not finish."""
     m = re.search(r"Output (\d+) of miter \S+ was asserted in frame (\d+)", out)
     if m:
         return {"status": "FAIL", "output": int(m.group(1)), "frame": int(m.group(2))}
@@ -71,4 +77,4 @@ def parse(out: str) -> dict:
         return {"status": "PROVED"}
     frames = [int(x) for x in re.findall(r"No output (?:asserted|failed) in (\d+) frames", out)]
     frames += [int(x) for x in re.findall(r"Reached timeout \(\d+ seconds\) in frame (\d+)", out)]
-    return {"status": "UNDECIDED", "frames": max(frames) if frames else 0}
+    return {"status": "UNDECIDED", "frames": max(frames)} if frames else {"status": "ERROR"}

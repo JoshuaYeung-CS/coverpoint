@@ -109,6 +109,7 @@ def score(sample: str, out_dir: Path) -> dict:
 
     fplan = plan["formal"]
     t0 = time.time()
+    formal.stage(sample)
     fv = pmap(lambda k: formal.check(sample, k, fplan["frames"], fplan["max_div"], fplan["safety_seconds"]), [0] + ids)
     cost["formal_wall_s"] = round(time.time() - t0, 1)
     cost["formal_solver_s"] = round(sum(r["wall_s"] for r in fv), 1)
@@ -127,6 +128,7 @@ def score(sample: str, out_dir: Path) -> dict:
     eplan = plan["equivalence"]
     t0 = time.time()
     survivors = [k for k in ids if not killed(k)]
+    equiv.stage(sample)
     eq = pmap(lambda k: equiv.classify(sample, k, eplan["bmc_frames"], eplan["pdr_frames"], eplan["safety_seconds"]),
               survivors)
     chk = pmap(lambda k: equiv.classify(sample, k, eplan["killed_check_frames"], 0, eplan["safety_seconds"]),

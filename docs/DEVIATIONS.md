@@ -31,8 +31,30 @@ opened.
    `docs/amendments.json`, and `tests/test_guards.py` accepts a changed frozen file only
    if it is listed there and named here.
 
-Nothing else. No other frozen file has changed since the sample was opened. No test, knob,
-sequence, property, budget or scoring rule was changed after seeing a confirmatory result.
+3. **Four harness files were amended on 2026-12-22, after the release tag `v1.0-msr2027`.**
+   `harness/guard.py`, `harness/aig.py`, `harness/formal.py` and `harness/equiv.py` changed,
+   and `harness/run.py` a second time. The tag still points at the submitted version. **No
+   file under `results/` was changed, and no verdict, kill or score.** `OPENED.json` is
+   untouched; the new hashes are in `docs/amendments.json`.
+   - *A copy with no git history could not reproduce.* `make reproduce` asked git whether the
+     frozen files were committed, so it stopped in a GitHub ZIP or a `git archive` copy. Such
+     a copy is now checked against the hashes in `OPENED.json`, with listed amendments
+     accepted for everything except the plan itself, and refused if a frozen file was changed,
+     removed or added (`harness/guard.py`). The check in a git clone is the same as before.
+   - *A crashed ABC run could have counted as a survivor.* The return code was ignored, and
+     output with no result line was read as UNDECIDED. ABC failing, or printing none of its
+     result lines, now stops the run (`harness/aig.py: run_abc, parse`). Every formal run in
+     the committed outcomes reached its full 25 cycles and every unresolved equivalence check
+     at least 30, so none of them was such a crash.
+   - *Parallel checks could rewrite a file another was reading.* The shared property, miter
+     and netlist files are now written once, before the pool starts (`harness/formal.py:
+     stage`, `harness/equiv.py: stage`, both called from `harness/run.py`).
+
+Outside the frozen files, `tests/test_guards.py` no longer asserts that the repository has no
+remote. That was a guard for the time before release; it made `make test` fail in every clone.
+
+No other frozen file has changed since the sample was opened. No test, knob, sequence,
+property, budget or scoring rule was changed after seeing a confirmatory result.
 
 ## A prediction that was wrong
 

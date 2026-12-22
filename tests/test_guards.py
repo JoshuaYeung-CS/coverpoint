@@ -1,9 +1,12 @@
 """Guards on the experiment's honesty, not on the device.
 
-They fail if the confirmatory sample was scored without a frozen plan behind it, if a
-frozen file changed after the sample was opened, or if the repository grew a remote.
+They fail if the confirmatory sample was scored without a frozen plan behind it, or if a
+frozen file changed after the sample was opened. The tests that read the git history are
+skipped in a copy that has none (a ZIP, `git archive`, a shallow clone).
 """
 import hashlib
+import json
+import shutil
 import subprocess
 
 import pytest
@@ -16,8 +19,11 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
-def test_repository_has_no_remote():
-    assert git("remote") == ""
+def needs_history():
+    if not guard.has_git():
+        pytest.skip("this copy has no git history")
+    if git("rev-parse", "--is-shallow-repository") == "true":
+        pytest.skip("shallow clone: the history these checks read is not here")
 
 
 def test_confirmatory_needs_a_frozen_plan(tmp_path, monkeypatch):
@@ -42,6 +48,7 @@ def test_confirmatory_results_imply_an_opening_record():
     conf = RESULTS / "confirmatory"
     if not conf.exists():
         pytest.skip("confirmatory sample not opened yet")
+    needs_history()
     assert guard.OPENED.exists(), "confirmatory results exist without OPENED.json"
     opened = load(guard.OPENED)
     # the plan was committed at or before the opening commit, and has not changed since
@@ -74,6 +81,69 @@ def test_results_files_are_as_produced():
     successor: no amendment is allowed to touch results/."""
     if not guard.OPENED.exists():
         pytest.skip("confirmatory sample not opened yet")
+    needs_history()
     changed = git("log", "--format=%h", "--", "results/confirmatory/outcomes.json",
                   "results/confirmatory/score.json", "results/confirmatory/mutants.json").split()
     assert len(changed) == 1, f"confirmatory results were committed more than once: {changed}"
+
+
+@pytest.fixture
+def copy_without_git(tmp_path, monkeypatch):
+    """The frozen files and the two records, in a folder with no history, with the guard pointed at it."""
+    if not guard.OPENED.exists():
+        pytest.skip("confirmatory sample not opened yet")
+    records = ["results/confirmatory/OPENED.json", "docs/amendments.json"]
+    for path in [*load(guard.OPENED)["frozen_sha256"], *records]:
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, tmp_path / path)
+    for name, path in (("ROOT", "."), ("PREREG_JSON", "docs/prereg.json"), ("OPENED", records[0]),
+                       ("AMENDMENTS", records[1])):
+        monkeypatch.setattr(guard, name, tmp_path / path)
+    return tmp_path
+
+
+def registered():
+    reg = load(guard.PREREG_JSON)["confirmatory"]
+    return "confirmatory", reg["seed"], reg["count"]
+
+
+def test_a_copy_without_history_may_redraw_the_opened_sample(copy_without_git):
+    guard.check_sample_allowed(*registered())
+
+
+@pytest.mark.parametrize("path", ["rtl/cp_uart.sv", "docs/PREREG.md", "harness/guard.py", "harness/score.py"])
+def test_a_copy_without_history_refuses_a_changed_file(copy_without_git, path):
+    raw = bytearray((copy_without_git / path).read_bytes())
+    raw[len(raw) // 2] ^= 1
+    (copy_without_git / path).write_bytes(raw)
+    with pytest.raises(guard.PreregError, match=path):
+        guard.check_sample_allowed(*registered())
+
+
+@pytest.mark.parametrize("path, accepted", [("harness/score.py", True), ("docs/PREREG.md", False),
+                                            ("docs/prereg.json", False)])
+def test_an_amendment_never_covers_the_plan(copy_without_git, path, accepted):
+    f = copy_without_git / path
+    f.write_bytes(f.read_bytes() + b"\n")
+    amended = load(guard.AMENDMENTS)
+    amended[path] = {"sha256": hashlib.sha256(f.read_bytes()).hexdigest()}
+    guard.AMENDMENTS.write_text(json.dumps(amended))
+    if accepted:
+        guard.check_sample_allowed(*registered())
+    else:
+        with pytest.raises(guard.PreregError, match=path):
+            guard.check_sample_allowed(*registered())
+
+
+def test_a_copy_without_history_refuses_missing_and_added_files(copy_without_git):
+    (copy_without_git / "rtl" / "extra.sv").write_text("module extra; endmodule\n")
+    (copy_without_git / "formal" / "env.svh").unlink()
+    with pytest.raises(guard.PreregError) as e:
+        guard.check_sample_allowed(*registered())
+    assert "rtl/extra.sv" in str(e.value) and "formal/env.svh" in str(e.value)
+
+
+def test_a_copy_without_history_needs_the_opening_record(copy_without_git):
+    guard.OPENED.unlink()
+    with pytest.raises(guard.PreregError, match="no OPENED.json"):
+        guard.check_sample_allowed(*registered())

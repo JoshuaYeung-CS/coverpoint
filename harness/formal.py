@@ -29,13 +29,17 @@ FORMAL = ROOT / "formal"
 PROPERTY_FILES = ("cp_uart_props.sv", "env.svh", "shadow.svh", "asserts.svh")
 
 
-def check(sample: str, mut: int, frames: int, max_div: int, safety: int = 900) -> dict:
+def stage(sample: str) -> None:
+    """Put the files every check reads into the work folder. Call once, before the pool starts:
+    a check running beside others must not rewrite a file they may be reading."""
     work = BUILD / sample / "formal"
     work.mkdir(parents=True, exist_ok=True)
     for src in [FORMAL / f for f in PROPERTY_FILES] + [BUILD / sample / f"{TOP}_mut.v"]:
-        dst = work / src.name
-        if not dst.exists() or dst.read_bytes() != src.read_bytes():
-            shutil.copyfile(src, dst)
+        shutil.copyfile(src, work / src.name)
+
+
+def check(sample: str, mut: int, frames: int, max_div: int, safety: int = 900) -> dict:
+    work = BUILD / sample / "formal"
     aig = build_aig(work, f"m{mut}", [
         f"read_verilog -sv -formal -DMUT={mut} -DFV_MAX_DIV={max_div} cp_uart_props.sv",
         f"read_verilog {TOP}_mut.v"], "cp_uart_fv")
@@ -58,6 +62,7 @@ def main() -> None:
     ap.add_argument("--out")
     a = ap.parse_args()
     ids = a.ids if a.ids is not None else [0] + [m["id"] for m in load(RESULTS / a.sample / "mutants.json")["mutants"]]
+    stage(a.sample)
     with ThreadPoolExecutor(a.jobs) as ex:
         recs = list(ex.map(lambda k: check(a.sample, k, a.frames, a.max_div), ids))
     tally: dict[str, int] = {}
