@@ -20,5 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      # CONDA is a folder on GitHub's runners and a program in the Makefile
-      - run: make test CONDA="$CONDA/bin/conda"
+      # The runner image no longer ships conda; the Makefile needs it for Verilator.
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          miniforge-version: latest
+          auto-activate-base: false
+      # CONDA is a folder on the runner and a program in the Makefile
+      - run: |
+          conda_bin="$(command -v conda || true)"
+          [ -n "$conda_bin" ] || conda_bin="$CONDA/bin/conda"
+          make test CONDA="$conda_bin"
