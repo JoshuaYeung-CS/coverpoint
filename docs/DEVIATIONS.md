@@ -35,7 +35,9 @@ opened.
    `harness/guard.py`, `harness/aig.py`, `harness/formal.py` and `harness/equiv.py` changed,
    and `harness/run.py` a second time. The tag still points at the submitted version. **No
    file under `results/` was changed, and no verdict, kill or score.** `OPENED.json` is
-   untouched; the new hashes are in `docs/amendments.json`.
+   untouched; the new hashes are in `docs/amendments.json`. The full `make reproduce` (over an
+   hour) was not run again on the amended code; eleven verdicts of the development sample were
+   derived again with it and matched the committed ones.
    - *A copy with no git history could not reproduce.* `make reproduce` asked git whether the
      frozen files were committed, so it stopped in a GitHub ZIP or a `git archive` copy. Such
      a copy is now checked against the hashes in `OPENED.json`, with listed amendments
@@ -43,9 +45,9 @@ opened.
      removed or added (`harness/guard.py`). The check in a git clone is the same as before.
    - *A crashed ABC run could have counted as a survivor.* The return code was ignored, and
      output with no result line was read as UNDECIDED. ABC failing, or printing none of its
-     result lines, now stops the run (`harness/aig.py: run_abc, parse`). Every formal run in
-     the committed outcomes reached its full 25 cycles and every unresolved equivalence check
-     at least 30, so none of them was such a crash. A mutant whose formal check simplified to
+     result lines, now stops the run (`harness/aig.py: run_abc, parse`). Every undecided formal
+     run in the committed outcomes reached its full 25 cycles and every unresolved equivalence
+     check at least 30, so none of them was such a crash. A mutant whose formal check simplified to
      logic with no registers would also stop the run now, because ABC's bounded search refuses
      such a network. That happened to none of the 1,200 committed formal checks.
    - *Parallel checks could rewrite a file another was reading.* The shared property, miter

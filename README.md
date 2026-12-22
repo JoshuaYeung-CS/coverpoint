@@ -162,11 +162,10 @@ make reproduce
 
 Builds the tools, proves the design, redraws both mutant samples, re-runs every arm,
 prints the tables above, and exits non-zero if any outcome differs from the committed
-`results/` or if any number quoted in this README, `DEFENSE.md` or
-`docs/RESUME-BLOCK.md` no longer matches (`docs/CITED.json`). Between one hour and an hour
-and a half on a twelve-core laptop once the tools are built, depending on what else it is
-doing: the first scoring took 59 minutes, and the full verifying run, on a heavily loaded
-machine, took 76 and exited 0.
+`results/` or if any number quoted in this README or `DEFENSE.md` no longer matches
+(`docs/CITED.json`). Between one hour and an hour and a half on a twelve-core laptop once
+the tools are built, depending on what else it is doing: the first scoring took 59 minutes,
+and the full verifying run, on a heavily loaded machine, took 76 and exited 0.
 
 ```
 make test       # 300-odd reference-model tests, the pre-registration guards, the cited-number check
@@ -189,9 +188,8 @@ docs/DEVIATIONS.md      what was done differently, and everything done afterward
 docs/SURVIVORS.md       every surviving mutant, one line each
 docs/TESTPLAN.md        spec rule -> directed test
 docs/GAPS.md            what a professional bench would have
-docs/RESUME-BLOCK.md    proposed résumé block (a proposal; nothing else was touched)
 DECISIONS.md            each choice, the alternative, the number that decided it
-DEFENSE.md              fifteen interview questions, answered from the code
+DEFENSE.md              fifteen design questions, answered from the code and the results
 rtl/                    cp_uart.sv, cp_fifo.sv
 bench/model.py          cycle-accurate reference model (no imports)
 bench/tb/               pyuvm agents, scoreboard, coverage, sequences, tests

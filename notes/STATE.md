@@ -1,6 +1,6 @@
 # State
 
-Last updated 2026-11-05.
+Last updated 2026-12-22.
 
 ## Where it stands
 
@@ -26,8 +26,6 @@ produced.
 
 Public at github.com/JoshuaYeung-CS/coverpoint since 2026-11-05 (MIT), tag `v1.0-msr2027` = the
 release submitted to the MSR 2027 Data and Tool Showcase.
-Commits are Joshua Yeung's. The résumé block in `docs/RESUME-BLOCK.md` is a proposal;
-`resumes/` has not been touched.
 
 ## Ranked next steps (each needs a NEW mutant sample and its own pre-registration)
 
@@ -38,7 +36,7 @@ Commits are Joshua Yeung's. The résumé block in `docs/RESUME-BLOCK.md` is a pr
 2. **A weaker, realistic checker.** Replace lockstep with a transaction-level scoreboard
    (byte streams, register read-back, flags with timing tolerance) and re-score the same
    stimulus. The gap between the two scores is the "propagated but not detected" class,
-   which this round excluded by construction. This is the experiment an interviewer will
+   which this round excluded by construction. This is the experiment a reviewer will
    ask for next.
 3. **Divisor bits 4 to 6 in the directed suite.** Twelve of the suite's 26 survivors are
    baud-counter mutants that no divisor it uses can expose. One more test at, say, 0x5A
@@ -57,9 +55,7 @@ Commits are Joshua Yeung's. The résumé block in `docs/RESUME-BLOCK.md` is a pr
 - PATH order: the venv must come before the conda prefix, or Verilator's build picks up
   conda's python and dies with "SRE module mismatch". `harness/common.tool_env` does it.
 - z3 through SymbiYosys is only good for the inductive proof here. Bounded checks on
-  mutants need ABC (`.tools/abc`, built from a pinned tarball because `git clone` cannot
-  write `.git/hooks` inside the sandbox; `git init` and `git commit` need the override
-  for the same reason).
+  mutants need ABC (`.tools/abc`, built from a pinned tarball).
 - `setundef -zero -init` before `write_aiger` is what makes equivalence cheap. Without it
   `scorr` merges nothing and true equivalents never resolve.
 - Budgets are depths and cycles, never seconds. A seconds budget made the formal score
@@ -69,7 +65,8 @@ Commits are Joshua Yeung's. The résumé block in `docs/RESUME-BLOCK.md` is a pr
 - The union over random seeds has ten times the budget. The headline is the per-seed mean.
 - Frozen files: `rtl/`, `bench/`, `formal/`, most of `harness/`, `docs/PREREG.md`,
   `docs/prereg.json`, `docs/SPEC.md`, `requirements.txt`, `Makefile`. Editing any of them
-  fails `tests/test_guards.py`. `harness/report.py`, `harness/survivors.py` and
+  fails `tests/test_guards.py` unless the change is listed in `docs/amendments.json` and
+  explained in `docs/DEVIATIONS.md` (never for the plan itself). `harness/report.py`, `harness/survivors.py` and
   `harness/structural.py` are free.
 - Wording: "UVM-style, in Python (pyuvm) on cocotb". Never SystemVerilog UVM, never
   silicon, never concurrent SVA.

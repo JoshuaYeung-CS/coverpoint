@@ -1,7 +1,7 @@
-# Defense
+# Design questions and answers
 
-Fifteen questions an interviewer for a design-verification role would ask, answered from
-the code and the results. Numbers are from `results/confirmatory/` unless marked.
+Fifteen questions a reader or reviewer of the study would ask, answered from the code and
+the results. Numbers are from `results/confirmatory/` unless marked.
 
 ## 1. What does your mutation score measure, and what does it not?
 
@@ -62,7 +62,7 @@ mechanically, from an unrestricted search that every killed mutant also got.
 The unbounded result is separate and is about the original design, not the mutants
 (question 5).
 
-## 5. Explain k-induction, why a proof can come back UNKNOWN, and what a strengthening invariant is.
+## 5. What is k-induction, why can a proof come back UNKNOWN, and what is a strengthening invariant?
 
 To prove a property P holds forever: show it holds for the first k cycles from reset (the
 base case, which is just bounded model checking), and show that *any* k consecutive
@@ -181,7 +181,7 @@ that simulation missed, and it killed three. Everything done after the sample wa
 (the survivor analysis, a longer proof attempt, structural coverage) is in
 `docs/DEVIATIONS.md`, labelled post-hoc.
 
-## 12. Walk me through the bench. Is it UVM?
+## 12. How is the bench built, and is it UVM?
 
 It is UVM-style, in Python: pyuvm on cocotb, Verilator underneath. `ApbItem` and
 `RxFrameItem` are sequence items. An APB agent (sequencer, driver, monitor) and a UART
@@ -195,8 +195,8 @@ throughout: drive on the falling edge, sample after ReadOnly, never assign after
 
 It is not SystemVerilog UVM and I do not call it that: no virtual interfaces or config
 database, no factory overrides, no register layer, no constraint solver, and a two-state
-simulator. No free simulator on my machine runs SystemVerilog UVM. What transfers is the
-architecture and the discipline, not the library.
+simulator. No free simulator on my machine runs SystemVerilog UVM. What it shares with UVM
+is the architecture and the discipline, not the library.
 
 ## 13. What did the surviving mutants teach you?
 
@@ -217,8 +217,8 @@ the device while the bus is busy.
 
 The spec is written at the clock edge: every rule is about pre-edge values, and one
 section lists every same-edge ordering (push when full while popping, set against
-write-one-to-clear, a config write at a frame start). That is what let two people
-implement it independently and agree, and what lets a scoreboard compare every cycle.
+write-one-to-clear, a config write at a frame start). That is what let the design
+and the model be written separately and agree, and what lets a scoreboard compare every cycle.
 Synchronous reset with a reset value on every flop keeps the two-state simulator and the
 solver honest about initial state. A bit period of `div + 1` clocks, so divisor 0 is one
 clock per bit, keeps a whole loopback round trip near 20 cycles, inside a depth-25
