@@ -48,8 +48,8 @@ def test_confirmatory_results_imply_an_opening_record():
     conf = RESULTS / "confirmatory"
     if not conf.exists():
         pytest.skip("confirmatory sample not opened yet")
-    needs_history()
     assert guard.OPENED.exists(), "confirmatory results exist without OPENED.json"
+    needs_history()
     opened = load(guard.OPENED)
     # the plan was committed at or before the opening commit, and has not changed since
     assert git("cat-file", "-t", opened["commit"]) == "commit"

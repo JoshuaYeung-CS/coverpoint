@@ -45,7 +45,9 @@ opened.
      output with no result line was read as UNDECIDED. ABC failing, or printing none of its
      result lines, now stops the run (`harness/aig.py: run_abc, parse`). Every formal run in
      the committed outcomes reached its full 25 cycles and every unresolved equivalence check
-     at least 30, so none of them was such a crash.
+     at least 30, so none of them was such a crash. A mutant whose formal check simplified to
+     logic with no registers would also stop the run now, because ABC's bounded search refuses
+     such a network. That happened to none of the 1,200 committed formal checks.
    - *Parallel checks could rewrite a file another was reading.* The shared property, miter
      and netlist files are now written once, before the pool starts (`harness/formal.py:
      stage`, `harness/equiv.py: stage`, both called from `harness/run.py`).

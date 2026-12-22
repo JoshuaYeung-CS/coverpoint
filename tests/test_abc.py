@@ -39,6 +39,17 @@ def test_a_corrupt_file_raises(tmp_path):
 
 
 @HAS_ABC
+def test_a_network_left_with_no_latches_stops_the_bounded_search(tmp_path):
+    # One latch that never leaves 0, so scorr removes it and nothing sequential is left. ABC's bmc3
+    # refuses such a network and still exits 0: an error here, not a survivor. pdr can decide it.
+    (tmp_path / "m1.aig").write_bytes(b"aig 2 1 1 1 0\n0\n4\n")
+    with pytest.raises(RuntimeError, match="Does not work for combinational networks"):
+        aig.run_abc(tmp_path / "m1.aig", "scorr; dc2; bmc3 -F 25 -T 60")
+    text, _ = aig.run_abc(tmp_path / "m1.aig", "scorr; dc2; bmc3 -F 25 -T 60; pdr -F 50 -T 60")
+    assert aig.parse(text) == {"status": "PROVED"}
+
+
+@HAS_ABC
 def test_a_normal_undecided_run_does_not_raise(tmp_path):
     # Eight latches in a row fed by the one input, and a ninth that keeps its value only while
     # the eighth is 1. It starts at 0, so it is never asserted, and five frames are too few to
