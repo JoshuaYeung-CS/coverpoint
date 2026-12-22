@@ -1,0 +1,24 @@
+# `make test` on a fresh clone: the reference-model tests, the pre-registration guards and the
+# cited-number check. It does not run `make reproduce`, which takes over an hour.
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # the guards read the history back to the opening commit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # CONDA is a folder on GitHub's runners and a program in the Makefile
+      - run: make test CONDA="$CONDA/bin/conda"
